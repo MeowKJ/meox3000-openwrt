@@ -1,0 +1,38 @@
+name: Publish latest firmware
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'firmware/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify port map in the firmware
+        run: python3 board/verify_image.py firmware/*squashfs-sysupgrade.bin
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd firmware
+          img=$(ls *squashfs-sysupgrade.bin | head -1)
+          ver=$(echo "$img" | sed -E 's/^openwrt-([0-9.]+)-.*/\1/')
+          tag="meox3000-${ver}-$(date -u +%Y%m%d%H%M%S)"
+          gh release create "$tag" "$img" sha256sums \
+            --title "MEOX3000 OpenWrt ${ver}" \
+            --notes "OpenWrt ${ver} for the Meow MEOX3000 (RY7981B-3K module, MT7981).
+
+          Port map: lan1/lan2/lan3 on MT7531 PHY0/PHY1/PHY2, WAN on the SoC
+          integrated GbE PHY (gmac1).
+
+          Built from https://github.com/MeowKJ/openwrt branch meow-meox3000-support." \
+            --latest
