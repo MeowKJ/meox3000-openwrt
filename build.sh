@@ -29,6 +29,12 @@ fi
 
 cd "$TREE"
 
+# local/ 是本机私有的镜像覆盖层（含 WiFi 密钥与校园网账号），不进仓库
+if [ -d "$ROOT/local" ]; then
+	rm -rf files
+	cp -a "$ROOT/local" files
+fi
+
 ./scripts/feeds update -a
 ./scripts/feeds install -a
 
