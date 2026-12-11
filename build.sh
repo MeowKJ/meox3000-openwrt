@@ -29,6 +29,9 @@ fi
 
 cd "$TREE"
 
+# video feed 只托管在 github.com，本机访问不稳定；本配置不用它的任何包
+sed -i 's|^src-git video|#src-git video|' feeds.conf.default
+
 # local/ 是本机私有的镜像覆盖层（含 WiFi 密钥与校园网账号），不进仓库
 if [ -d "$ROOT/local" ]; then
 	rm -rf files

@@ -2,3 +2,7 @@ __pycache__/
 build/
 out/
 local/
+build.log
+
+# 本地镜像由 local/ 覆盖层烤入凭据，发布一律走 Actions 构建
+firmware/
